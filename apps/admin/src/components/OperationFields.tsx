@@ -1,6 +1,6 @@
 import type { ExchangeRates, OperationType } from '@multifambank/api-client'
 import { suggestedRate, type OperationDraft } from '../operationDraft'
-import { formatArs, operationLabels, SelectField, TextField, toAmountInput } from '@multifambank/ui'
+import { AmountField, formatArs, operationLabels, SelectField, TextField, toAmountInput } from '@multifambank/ui'
 
 interface Props {
   draft: OperationDraft
@@ -36,15 +36,13 @@ export function OperationFields({ draft, onChange, errors, rates, disabled, date
           </option>
         ))}
       </SelectField>
-      <TextField
+      <AmountField
         label="Monto en pesos"
-        inputMode="decimal"
-        placeholder="Ej: 15000"
+        placeholder="Ej: 15.000"
         value={draft.amount}
         disabled={disabled}
         error={errors.amount_ars}
-        inputClassName="text-right"
-        onChange={(e) => set({ amount: e.target.value })}
+        onValueChange={(amount) => set({ amount })}
       />
       <TextField
         label={isExpense ? 'Comentario (obligatorio)' : 'Comentario'}
@@ -56,15 +54,14 @@ export function OperationFields({ draft, onChange, errors, rates, disabled, date
         onChange={(e) => set({ description: e.target.value })}
       />
       {!isExpense && (
-        <TextField
+        <AmountField
           label="Cotización (ARS por USD)"
-          inputMode="decimal"
+          decimals={4}
           value={draft.rate}
           disabled={disabled}
           error={errors.exchange_rate}
-          inputClassName="text-right"
           hint={rates ? `Blue compra ${formatArs(rates.blue.buy)} · venta ${formatArs(rates.blue.sell)}` : undefined}
-          onChange={(e) => set({ rate: e.target.value })}
+          onValueChange={(rate) => set({ rate })}
         />
       )}
       <TextField

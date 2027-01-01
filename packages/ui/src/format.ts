@@ -7,28 +7,16 @@ export const formatUsd = (value: string | number) => `USD ${formatNumber(value)}
 /** Always with cents, even when round: "$ 150.000,00". */
 export const formatArs = (value: string | number) => `$ ${formatNumber(value)}`
 
-/**
- * Reads amounts as people type them in Argentina: "15000", "15.000", "15.000,50", "1415,125" or
- * "15000.5". A dot is a thousands separator only in groups of three ("15.000", "1.250.000").
- * Returns a plain decimal string, or null when it is not a number with at most maxDecimals.
- */
-export function parseAmount(input: string, maxDecimals = 2): string | null {
-  let value = input.replace(/[\s$]/g, '')
-  if (!value) return null
-
-  if (value.includes(',')) {
-    value = value.replace(/\./g, '').replace(',', '.')
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(value)) {
-    value = value.replace(/\./g, '')
-  }
-
-  return new RegExp(`^\\d+(\\.\\d{1,${maxDecimals}})?$`).test(value) ? value : null
+/** The plain decimal of an AmountField ("15000.5"), or null when it is empty or zero. */
+export function readAmount(value: string): string | null {
+  const amount = Number(value)
+  return amount > 0 ? String(amount) : null
 }
 
-/** A stored decimal ("1415.1250") as it would be typed in Argentina ("1415,125"). */
+/** A stored decimal ("1415.1250") as the value of an AmountField, without trailing zeros ("1415.125"). */
 export function toAmountInput(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return ''
-  return Number(value).toLocaleString('es-AR', { useGrouping: false, maximumFractionDigits: 4 })
+  return String(Number(value))
 }
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })

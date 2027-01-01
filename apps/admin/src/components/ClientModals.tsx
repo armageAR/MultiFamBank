@@ -9,7 +9,7 @@ import {
   type ApiError,
   type InvitationResult,
 } from '@multifambank/api-client'
-import { Alert, Button, Modal, parseAmount, TextField, toAmountInput } from '@multifambank/ui'
+import { Alert, Button, Modal, readAmount, TextField, toAmountInput } from '@multifambank/ui'
 import { useState, type FormEvent } from 'react'
 import { api } from '../api'
 import { localToIso } from '../amounts'
@@ -249,8 +249,8 @@ export function NewOperationModal({ client, onClose }: { client: AdminClient; on
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const amount = parseAmount(draft.amount)
-    const parsedRate = draft.type === 'expense' ? null : parseAmount(rate, 4)
+    const amount = readAmount(draft.amount)
+    const parsedRate = draft.type === 'expense' ? null : readAmount(rate)
     if (!amount) return setError({ message: 'Ingresá un monto válido.', fields: { amount_ars: 'Ingresá un monto válido.' } })
     if (draft.type !== 'expense' && !parsedRate) return setError({ message: 'Ingresá la cotización.', fields: { exchange_rate: 'Ingresá la cotización.' } })
 
