@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { keys } from '../queries'
 import { MovementsModal } from './MovementsModal'
+import { ShareExpensesModal } from './ShareExpensesModal'
 
 function shift(month: string, delta: number): string {
   const [year, m] = month.split('-').map(Number)
@@ -23,6 +24,7 @@ export function ReportTab() {
   const [month, setMonth] = useState(currentMonth)
   const [open, setOpen] = useState<number | null>(null)
   const [detail, setDetail] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const report = useQuery({ queryKey: keys.report(month), queryFn: () => fetchExpenseReport(api, month) })
 
   return (
@@ -87,7 +89,20 @@ export function ReportTab() {
                 ))}
               </ul>
             )}
+            {report.data.by_client.length > 0 && (
+              <Button className="mt-3 w-full" onClick={() => setSharing(true)}>
+                Enviar por WhatsApp
+              </Button>
+            )}
           </Card>
+          {sharing && (
+            <ShareExpensesModal
+              report={report.data}
+              monthLabel={label(month)}
+              unfinished={month >= currentMonth()}
+              onClose={() => setSharing(false)}
+            />
+          )}
           <Card title="Movimientos de ahorros (no son gastos)">
             <div className="grid grid-cols-1 gap-3 min-[410px]:grid-cols-2">
               <div className="rounded-xl bg-emerald-50 px-4 py-3 text-right">

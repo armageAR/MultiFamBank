@@ -178,6 +178,7 @@ Bank administrators can review:
 
 - Monthly bank-funded expenses, in total and by client.
 - The comment and amount of each confirmed expense.
+- **Enviar por WhatsApp**: the month's expenses as an editable message, with each client's detail and subtotal and the overall total. Savings movements are not included.
 - Savings deposits and withdrawals, separately from bank-funded expenses.
 - Pending requests separately from confirmed operations.
 
