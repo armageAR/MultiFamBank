@@ -1,5 +1,5 @@
 import type { ExchangeRates } from '@multifambank/api-client'
-import { Alert, Button, formatArs, formatUsd, Modal, parseAmount, TextField } from '@multifambank/ui'
+import { Alert, AmountField, Button, formatArs, formatUsd, Modal, readAmount, TextField } from '@multifambank/ui'
 import { useState, type FormEvent } from 'react'
 import { useRequestSubmit, type RequestDraft } from './useRequestSubmit'
 
@@ -84,7 +84,7 @@ export function SavingsModal({ kind, bankId, bankName, availableUsd, rates, rate
   })
 
   const rate = rates ? (kind === 'deposit' ? rates.blue.sell : rates.blue.buy) : null
-  const parsed = parseAmount(amount)
+  const parsed = readAmount(amount)
   const value = parsed ? Number(parsed) : null
   // Pesos are what is recorded; dollars entered are converted at the quote on screen.
   const ars = value === null ? null : currency === 'ars' ? value : rate ? Math.round(value * Number(rate) * 100) / 100 : null
@@ -166,14 +166,12 @@ export function SavingsModal({ kind, bankId, bankName, availableUsd, rates, rate
           </div>
         )}
 
-        <TextField
+        <AmountField
           label={currency === 'ars' ? 'Monto en pesos' : 'Monto en dólares'}
-          inputMode="decimal"
-          placeholder={currency === 'ars' ? 'Ej: 15000' : 'Ej: 10'}
+          placeholder={currency === 'ars' ? 'Ej: 15.000' : 'Ej: 10'}
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onValueChange={setAmount}
           error={error?.fields.amount}
-          inputClassName="text-right"
         />
 
         {/* Always rendered so screen readers announce the equivalent as it changes. */}

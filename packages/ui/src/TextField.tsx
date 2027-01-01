@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes } from 'react'
 import { fieldStyles } from './fieldStyles'
 import { useLook } from './look'
 
-interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   error?: string
   hint?: string

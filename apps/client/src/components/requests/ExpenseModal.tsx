@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, parseAmount, TextField } from '@multifambank/ui'
+import { Alert, AmountField, Button, Modal, readAmount, TextField } from '@multifambank/ui'
 import { useState, type FormEvent } from 'react'
 import { useRequestSubmit, type RequestDraft } from './useRequestSubmit'
 
@@ -19,7 +19,7 @@ export function ExpenseModal({ bankId, bankName, online, enqueue, onClose, onQue
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const parsed = parseAmount(amount)
+    const parsed = readAmount(amount)
     if (!parsed) return setError({ message: 'Ingresá un monto válido.', fields: { amount_ars: 'Ingresá un monto válido.' } })
     if (!description.trim()) return setError({ message: 'Contá para qué es la plata.', fields: { description: 'Contá para qué es la plata.' } })
     await submit({ type: 'expense', amount_ars: parsed, description: description.trim() })
@@ -31,7 +31,7 @@ export function ExpenseModal({ bankId, bankName, online, enqueue, onClose, onQue
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
           Es dinero del banco, no de tus ahorros. El administrador decide si lo aprueba.
         </p>
-        <TextField label="Monto en pesos" inputMode="decimal" placeholder="Ej: 15000" value={amount} onChange={(e) => setAmount(e.target.value)} error={error?.fields.amount_ars} inputClassName="text-right" />
+        <AmountField label="Monto en pesos" placeholder="Ej: 15.000" value={amount} onValueChange={setAmount} error={error?.fields.amount_ars} />
         <TextField
           label="¿Para qué es? (obligatorio)"
           placeholder="Ej: salida con amigos"

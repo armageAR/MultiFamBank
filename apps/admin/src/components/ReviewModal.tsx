@@ -1,5 +1,5 @@
 import { confirmOperation, rejectOperation, toApiError, updateOperation, type ApiError, type Operation, type OperationEdit } from '@multifambank/api-client'
-import { Alert, Button, formatArs, Modal, operationLabels, parseAmount, TextField, toAmountInput, toDateTimeLocal } from '@multifambank/ui'
+import { Alert, Button, formatArs, Modal, operationLabels, readAmount, TextField, toAmountInput, toDateTimeLocal } from '@multifambank/ui'
 import { useState } from 'react'
 import { api } from '../api'
 import { localToIso } from '../amounts'
@@ -24,8 +24,8 @@ export function ReviewModal({ operation, onClose }: { operation: Operation; onCl
   const [reason, setReason] = useState('')
 
   function changes(): OperationEdit | null {
-    const amount = parseAmount(draft.amount)
-    const rate = draft.type === 'expense' ? null : parseAmount(draft.rate, 4)
+    const amount = readAmount(draft.amount)
+    const rate = draft.type === 'expense' ? null : readAmount(draft.rate)
     const fields: Record<string, string> = {}
     if (!amount) fields.amount_ars = 'Ingresá un monto válido.'
     if (draft.type !== 'expense' && !rate) fields.exchange_rate = 'Ingresá la cotización.'

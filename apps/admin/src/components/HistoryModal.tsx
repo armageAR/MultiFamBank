@@ -9,6 +9,7 @@ import {
 } from '@multifambank/api-client'
 import {
   Alert,
+  AmountField,
   Button,
   formatArs,
   formatDateTime,
@@ -17,9 +18,8 @@ import {
   operationLabels,
   OperationStatusBadge,
   OperationTypeBadge,
-  parseAmount,
+  readAmount,
   RowMenu,
-  TextField,
   toAmountInput,
   toDateTimeLocal,
 } from '@multifambank/ui'
@@ -83,13 +83,13 @@ function AmountEditor({ operation, onDone }: { operation: Operation; onDone: () 
   const [value, setValue] = useState(toAmountInput(operation.amount_ars))
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const amount = parseAmount(value)
+  const amount = readAmount(value)
   const rate = operation.exchange_rate
   const usd = rate && amount ? toUsd(amount, rate) : null
 
   async function save() {
     if (saving) return
-    if (!amount || Number(amount) <= 0) {
+    if (!amount) {
       setError('Ingresá un importe válido.')
       return
     }
@@ -112,19 +112,17 @@ function AmountEditor({ operation, onDone }: { operation: Operation; onDone: () 
 
   return (
     <div className="mt-2 flex flex-col gap-2 rounded-xl bg-gray-50 p-3">
-      <TextField
+      <AmountField
         label="Nuevo importe en pesos"
-        inputMode="decimal"
         autoFocus
         value={value}
         error={error ?? undefined}
-        inputClassName="text-right"
         hint={
           rate && usd && usd !== '0.00'
             ? `Son ${formatUsd(usd)} a ${formatArs(rate)}, la cotización de la operación. El saldo cambia en la diferencia.`
             : undefined
         }
-        onChange={(e) => setValue(e.target.value)}
+        onValueChange={setValue}
         onKeyDown={(e) => {
           if (e.key === 'Enter') void save()
         }}
